@@ -54,7 +54,24 @@ services:
     depends_on:
       keycloak-postgres:
         condition: service_healthy
+        
+  deals-postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: deals
+      POSTGRES_USER: deals
+      POSTGRES_PASSWORD: ${DEALS_DB_PASSWORD:?Set DEALS_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - deals_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deals -d deals"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
 volumes:
   access_pg_data:
   keycloak_pg_data:
+  deals_pg_data:
