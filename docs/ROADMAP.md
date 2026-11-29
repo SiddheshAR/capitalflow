@@ -30,10 +30,10 @@ The blueprint's milestone numbers are not calendar days. Our M1-M6 IDs are retai
 | Item | State |
 | --- | --- |
 | Branch last inspected | `feature/deals-project-reads` |
-| Last inspected commit | `1322695` - Deals project schema and fixtures |
+| Last inspected commit | `3e1bdb2` - Deals configuration and liveness |
 | Working tree at inspection | Clean |
-| Last completed batch | Separate Deals database, Nest scaffold, Prisma schema/migration/seed |
-| Next local batch | Deals configuration on port 3002, health route, and Keycloak Deals audience mapper |
+| Last completed batch | Deals configuration and liveness code committed; developer reports completing the preceding batch |
+| Next local batch | Access token verification and scoped read APIs required by Deals |
 | Dependency needed for protected reads | Access token verification, principal resolution, and policy endpoints are still absent from this checkout |
 | Browser verification already reported | BFF login, Access fixture row counts, and repeatable Access seed |
 | Runtime checks still needed | Deals seed counts and last suggested startup batch need recorded results |
@@ -198,7 +198,7 @@ Exit: verified identity resolves to the correct project actions, with organizati
 - [x] D4-04 Define Deals' Project model, migration, generated client, and upsert seed.
 - [x] D4-05 Use the exact Alpha/Beta and organization fixture IDs from Access; IDs checked in source.
 - [ ] D4-06 Record successful Deals seed counts before/after a second run and a successful build.
-- [ ] D4-07 Load/validate Deals configuration, listen on 3002, and verify `/health/live`.
+- [x] D4-07 Load/validate Deals configuration, listen on 3002, and verify `/health/live`. Code inspected at `3e1bdb2`; developer reports the batch complete.
 - [ ] D4-08 Add a Deals Prisma provider; add database readiness against Deals' own database.
 - [ ] D4-09 Add `investment-deals-api` audience to the BFF client's dedicated scope, preserving the Access audience; obtain a fresh token.
 - [ ] D4-10 Verify access tokens in Deals for the Deals audience, issuer, signature/algorithm, expiry, and subject.
