@@ -4,6 +4,10 @@ import { AppController } from './app.controller.js';
 import { DbService } from './db.service.js';
 import Joi from 'joi';
 import { fileURLToPath } from 'node:url';
+import { AccessController } from './access.controller.js';
+import { AccessPolicyService } from './access-policy.service.js';
+import { AccessTokenGuard } from './access-token.guard.js';
+import { PrismaService } from './prisma.service.js';
 
 @Module({
   imports: [
@@ -19,6 +23,10 @@ import { fileURLToPath } from 'node:url';
     }),
   ],
   controllers: [AppController],
-  providers: [DbService],
+  providers: [DbService
+    ,  PrismaService,
+  AccessTokenGuard,
+  AccessPolicyService,
+  ],
 })
 export class AppModule {}

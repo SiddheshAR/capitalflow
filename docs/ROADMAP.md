@@ -30,7 +30,7 @@ The blueprint's milestone numbers are not calendar days. Our M1-M6 IDs are retai
 | Item | State |
 | --- | --- |
 | Branch last inspected | `feature/deals-project-reads` |
-| Last inspected commit | `3e1bdb2` - Deals configuration and liveness |
+ | Last inspected commit | `3e1bdb2` - Deals configuration and liveness |
 | Working tree at inspection | Clean |
 | Last completed batch | Deals configuration and liveness code committed; developer reports completing the preceding batch |
 | Next local batch | Access token verification and scoped read APIs required by Deals |
