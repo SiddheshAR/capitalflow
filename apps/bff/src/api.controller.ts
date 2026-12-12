@@ -1,5 +1,19 @@
-import { Controller, Get, Req, UnauthorizedException } from '@nestjs/common';
+import {
+  BadGatewayException,
+  BadRequestException,
+  Controller,
+  ForbiddenException,
+  Get,
+  NotFoundException,
+  Param,
+  ParseUUIDPipe,
+  Req,
+  ServiceUnavailableException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
+import { decodeJwt } from 'jose';
 
 type SignedInSession = Request['session'] & {
   user?: {
@@ -7,18 +21,103 @@ type SignedInSession = Request['session'] & {
     email?: string;
     displayName?: string;
   };
+  accessToken?: string;
 };
 
 @Controller('api')
 export class ApiController {
-  @Get('me')
-  getMe(@Req() req: Request) {
-    const user = (req.session as SignedInSession).user;
+  constructor(private readonly config: ConfigService) {}
 
+  @Get('me')
+  getMe(@Req() request: Request) {
+    const user = (request.session as SignedInSession).user;
     if (!user) {
-      throw new UnauthorizedException();
+      throw new UnauthorizedException('PLease sign in');
+    }
+    return user;
+  }
+
+  @Get('access/me')
+  accessMe(@Req() request: Request) {
+    return this.accessGet(request, '/v1/me');
+  }
+
+  @Get('projects/:projectId/capabilities')
+  capabilities(
+    @Req() request: Request,
+    @Param('projectId', new ParseUUIDPipe()) projectId: string,
+  ) {
+    return this.accessGet(
+      request,
+      `v1/projects/${projectId}/capabilities`,
+    );
+  }
+
+  @Get('organizations/:orgId/me/project-ids')
+  projectIds(
+    @Req() request: Request,
+    @Param('orgId', new ParseUUIDPipe()) organizationId: string,
+  ) {
+    return this.accessGet(
+      request,
+      `/v1/organizations/${organizationId}/me/project-ids`,
+    );
+  }
+
+  private sessionToken(request: Request): string {
+    const session = request.session as SignedInSession;
+    if (!session.user || !session.accessToken) {
+      throw new UnauthorizedException('Please log in');
+    }
+    try {
+      const { exp } = decodeJwt(session.accessToken);
+      if (
+        typeof exp !== 'number' ||
+        !Number.isFinite(exp) ||
+        exp * 1000 <= Date.now()
+      ) {
+        throw new Error('Token expired');
+      }
+    } catch {
+      throw new UnauthorizedException('Please log in again');
+    }
+    return session.accessToken;
+  }
+
+  private async accessGet(request: Request, path: string): Promise<unknown> {
+    const token = this.sessionToken(request);
+    const baseUrl = this.config.getOrThrow<string>('ACCESS_API_URL');
+    const response = await fetch(new URL(path, baseUrl), {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      signal: AbortSignal.timeout(3000),
+      redirect: 'error',
+      cache: 'no-store',
+    }).catch(() => {
+      throw new ServiceUnavailableException('Access is unavailable');
+    });
+
+    switch (response.status) {
+      case 400:
+        throw new BadRequestException('Access rejected the request');
+      case 401:
+        throw new UnauthorizedException('Please log in again');
+      case 403:
+        throw new ForbiddenException('Access denied');
+      case 404:
+        throw new NotFoundException('Resource not found');
+      case 503:
+        throw new ServiceUnavailableException('Access is unavailable');
     }
 
-    return user;
+    if (!response.ok) {
+      throw new BadGatewayException('Access request failed');
+    }
+    return response.json().catch(() => {
+      throw new BadGatewayException('Invalid Access response');
+    });
   }
 }

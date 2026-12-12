@@ -31,6 +31,9 @@ importers:
       joi:
         specifier: ^18.3.2
         version: 18.3.2
+      jose:
+        specifier: ^6.2.18
+        version: 6.2.18
       openid-client:
         specifier: ^6.8.9
         version: 6.8.9

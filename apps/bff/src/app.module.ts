@@ -18,6 +18,7 @@ import { HealthController } from './health.controller.js';
         OIDC_REDIRECT_URI: Joi.string().uri({ scheme: ['http', 'https'] }).required(),
         REDIS_URL: Joi.string().uri({ scheme: ['redis', 'rediss'] }).required(),
         SESSION_SECRET: Joi.string().min(32).invalid('REPLACE_WITH_LONG_RANDOM_VALUE').required(),
+        ACCESS_API_URL: Joi.string().uri({ scheme: ['http', 'https'] }).required(),
       }),
     }),
   ],

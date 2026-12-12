@@ -22,7 +22,7 @@ import { PrismaService } from './prisma.service.js';
       }),
     }),
   ],
-  controllers: [AppController],
+  controllers: [AppController, AccessController],
   providers: [DbService
     ,  PrismaService,
   AccessTokenGuard,
