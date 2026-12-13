@@ -10,6 +10,7 @@ import {
   Req,
   ServiceUnavailableException,
   UnauthorizedException,
+  Query,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
@@ -81,7 +82,11 @@ export class ApiController {
     return session.accessToken;
   }
 
-  private async accessGet(request: Request, path: string,target: 'ACCESS_API_URL' | 'DEALS_API_URL' = 'ACCESS_API_URL'): Promise<unknown> {
+  private async accessGet(
+    request: Request,
+    path: string,
+    target: 'ACCESS_API_URL' | 'DEALS_API_URL' = 'ACCESS_API_URL',
+  ): Promise<unknown> {
     const token = this.sessionToken(request);
     const baseUrl = this.config.getOrThrow<string>(target);
     const response = await fetch(new URL(path, baseUrl), {
@@ -90,9 +95,7 @@ export class ApiController {
         Accept: 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      signal: AbortSignal.timeout(
-      target === 'DEALS_API_URL' ? 8000 : 3000,
-      ),
+      signal: AbortSignal.timeout(target === 'DEALS_API_URL' ? 8000 : 3000),
       redirect: 'error',
       cache: 'no-store',
     }).catch(() => {
@@ -120,16 +123,36 @@ export class ApiController {
     });
   }
 
+  @Get('organizations/:orgId/projects')
+  projectList(
+    @Req() request: Request,
+    @Param('orgId', new ParseUUIDPipe()) organizationId: string,
+    @Query('limit') limit?: string,
+  ) {
+    const query = new URLSearchParams();
+
+    if (limit !== undefined) {
+      query.set('limit', limit);
+    }
+
+    return this.accessGet(
+      request,
+      `/v1/organizations/${organizationId}/projects?${query.toString()}`,
+      'DEALS_API_URL',
+    );
+  }
+
   @Get('organizations/:orgId/projects/:id')
   projectDetail(
     @Req() request: Request,
     @Param('orgId', new ParseUUIDPipe()) organizationId: string,
     @Param('id', new ParseUUIDPipe()) projectId: string,
+    @Query('limit') limit?: string,
   ) {
     return this.accessGet(
       request,
       `/v1/organizations/${organizationId}/projects/${projectId}`,
-      'DEALS_API_URL'
+      'DEALS_API_URL',
     );
   }
 }
