@@ -47,10 +47,7 @@ export class ApiController {
     @Req() request: Request,
     @Param('projectId', new ParseUUIDPipe()) projectId: string,
   ) {
-    return this.accessGet(
-      request,
-      `v1/projects/${projectId}/capabilities`,
-    );
+    return this.accessGet(request, `v1/projects/${projectId}/capabilities`);
   }
 
   @Get('organizations/:orgId/me/project-ids')
@@ -84,16 +81,18 @@ export class ApiController {
     return session.accessToken;
   }
 
-  private async accessGet(request: Request, path: string): Promise<unknown> {
+  private async accessGet(request: Request, path: string,target: 'ACCESS_API_URL' | 'DEALS_API_URL' = 'ACCESS_API_URL'): Promise<unknown> {
     const token = this.sessionToken(request);
-    const baseUrl = this.config.getOrThrow<string>('ACCESS_API_URL');
+    const baseUrl = this.config.getOrThrow<string>(target);
     const response = await fetch(new URL(path, baseUrl), {
       method: 'GET',
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(
+      target === 'DEALS_API_URL' ? 8000 : 3000,
+      ),
       redirect: 'error',
       cache: 'no-store',
     }).catch(() => {
@@ -117,7 +116,20 @@ export class ApiController {
       throw new BadGatewayException('Access request failed');
     }
     return response.json().catch(() => {
-      throw new BadGatewayException('Invalid Access response');
+      throw new BadGatewayException('Invalid API response');
     });
+  }
+
+  @Get('organizations/:orgId/projects/:id')
+  projectDetail(
+    @Req() request: Request,
+    @Param('orgId', new ParseUUIDPipe()) organizationId: string,
+    @Param('id', new ParseUUIDPipe()) projectId: string,
+  ) {
+    return this.accessGet(
+      request,
+      `/v1/organizations/${organizationId}/projects/${projectId}`,
+      'DEALS_API_URL'
+    );
   }
 }

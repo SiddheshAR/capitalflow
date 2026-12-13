@@ -1,8 +1,10 @@
 # Capitalflow project roadmap
 
-Updated: 2026-11-30
+Updated: 2026-12-13
 
 This is the master task list for the whole portfolio project. Read it alongside the implementation before continuing work. Setup explanations live in [Keycloak setup](keycloak-setup.md) and [Access and Prisma setup](day3-access-project-roles.md).
+
+**Current release priority:** follow [Portfolio V1](PORTFOLIO_V1.md) for the immediate 8-10 week planning target, including a bounded independent approval workflow. This full blueprint roadmap is the long-term backlog. Deferred services and advanced mechanisms are not V1 release gates. The V1 plan documents proposed simplifications explicitly; it does not mark the corresponding full blueprint tasks complete.
 
 ## Scope and source
 
@@ -30,13 +32,13 @@ The blueprint's milestone numbers are not calendar days. Our M1-M6 IDs are retai
 | Item | State |
 | --- | --- |
 | Branch last inspected | `feature/deals-project-reads` |
- | Last inspected commit | `3e1bdb2` - Deals configuration and liveness |
-| Working tree at inspection | Clean |
-| Last completed batch | Deals configuration and liveness code committed; developer reports completing the preceding batch |
-| Next local batch | Access token verification and scoped read APIs required by Deals |
-| Dependency needed for protected reads | Access token verification, principal resolution, and policy endpoints are still absent from this checkout |
+| Last inspected commit | `362fb31` - BFF auth setup |
+| Working tree at inspection | Uncommitted Deals detail/BFF proxy changes and release-plan documentation |
+| Last completed batch | Protected Deals detail route and BFF proxy implemented; developer supplied Sidh's Alpha JSON and confirmed Mayaa Alpha success/Beta denial |
+| Next local batch | Commit the verified detail slice, then implement the scoped project list |
+| Dependency needed for protected reads | Access capabilities now used by Deals detail; project list implementation still pending |
 | Browser verification already reported | BFF login, Access fixture row counts, and repeatable Access seed |
-| Runtime checks still needed | Deals seed counts and last suggested startup batch need recorded results |
+| Runtime checks still needed | Anonymous/expiry checks; project list matrix and outage check; Deals seed rerun counts |
 
 Working preferences: teach the purpose of changes; provide several related steps per response; give code and exact paste locations; let the developer edit application code unless explicitly asked to implement it. Documentation edits have been requested. Never include local secrets or bearer tokens in docs.
 
@@ -200,16 +202,16 @@ Exit: verified identity resolves to the correct project actions, with organizati
 - [ ] D4-06 Record successful Deals seed counts before/after a second run and a successful build.
 - [x] D4-07 Load/validate Deals configuration, listen on 3002, and verify `/health/live`. Code inspected at `3e1bdb2`; developer reports the batch complete.
 - [ ] D4-08 Add a Deals Prisma provider; add database readiness against Deals' own database.
-- [ ] D4-09 Add `investment-deals-api` audience to the BFF client's dedicated scope, preserving the Access audience; obtain a fresh token.
+- [x] D4-09 Add `investment-deals-api` audience to the BFF client's dedicated scope, preserving the Access audience; obtain a fresh token. Developer reported mapper setup and successful authenticated detail request.
 - [ ] D4-10 Verify access tokens in Deals for the Deals audience, issuer, signature/algorithm, expiry, and subject.
 - [ ] D4-11 Add Access `GET /v1/organizations/:orgId/me/project-ids`, returning a bounded set of projects with active membership and `project.read`.
-- [ ] D4-12 Add an Access HTTP client in Deals with a short timeout and safe error mapping; forward the same Bearer token.
+- [x] D4-12 Add an Access HTTP client in Deals with a short timeout and safe error mapping; forward the same Bearer token. Detail outage/recovery check reported complete by the developer.
 - [ ] D4-13 Implement Deals project list: scope by organization and permitted IDs, stable createdAt/id ordering, limit 1-50.
-- [ ] D4-14 Implement Deals detail: require `project.read`, match organization, and return safe 404 for a nonmember.
-- [ ] D4-15 Add cookie-protected BFF project list/detail proxies and `DEALS_API_URL` configuration.
-- [ ] D4-16 Verify Sidh sees Alpha/Beta, Mayaa sees Alpha only, and Mayaa cannot read Beta detail.
+- [x] D4-14 Implement Deals detail: require `project.read`, match organization, and return safe 404 for a nonmember. Developer confirmed detail allow/deny checks on 2026-12-13.
+- [ ] D4-15 Add cookie-protected BFF project list/detail proxies and `DEALS_API_URL` configuration. Detail proxy/config present; list proxy pending.
+- [ ] D4-16 Verify Sidh sees Alpha/Beta, Mayaa sees Alpha only, and Mayaa cannot read Beta detail. Detail checks reported; list matrix pending.
 - [ ] D4-17 Verify anonymous and wrong-organization requests disclose no project data.
-- [ ] D4-18 Stop Access and verify a safe unavailable response; never return an unfiltered Deals list.
+- [ ] D4-18 Stop Access and verify a safe unavailable response; never return an unfiltered Deals list. Developer confirmed detail returns 503 with Access stopped and works after restart; list outage test awaits list implementation.
 - [ ] D4-19 Build all three apps, document commands/contracts/test results, and prepare the feature branch for review.
 
 Exit: browser -> BFF -> Deals -> Access returns only permitted Deals records, including when permissions change or Access is unavailable.
