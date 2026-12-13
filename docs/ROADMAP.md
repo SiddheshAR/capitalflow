@@ -32,13 +32,13 @@ The blueprint's milestone numbers are not calendar days. Our M1-M6 IDs are retai
 | Item | State |
 | --- | --- |
 | Branch last inspected | `feature/deals-project-reads` |
-| Last inspected commit | `362fb31` - BFF auth setup |
-| Working tree at inspection | Uncommitted Deals detail/BFF proxy changes and release-plan documentation |
-| Last completed batch | Protected Deals detail route and BFF proxy implemented; developer supplied Sidh's Alpha JSON and confirmed Mayaa Alpha success/Beta denial |
-| Next local batch | Commit the verified detail slice, then implement the scoped project list |
-| Dependency needed for protected reads | Access capabilities now used by Deals detail; project list implementation still pending |
+| Last inspected commit | `121abe8` - Deals Permission guard |
+| Working tree at inspection | Uncommitted scoped-list changes in Deals/BFF; documentation updated with results |
+| Last completed batch | Protected project list added; developer supplied Sidh's Alpha/Beta JSON, confirmed Mayaa's Alpha-only list and supplied Access-outage 503 |
+| Next local batch | Format the changed files and commit the list slice; continue V1 session checks and Next.js project screens |
+| Dependency needed for protected reads | Access policy API, Deals detail/list and BFF proxies are present; remaining negative checks are tracked below |
 | Browser verification already reported | BFF login, Access fixture row counts, and repeatable Access seed |
-| Runtime checks still needed | Anonymous/expiry checks; project list matrix and outage check; Deals seed rerun counts |
+| Runtime checks still needed | Anonymous/expiry, wrong-organization and explicit list-limit checks; Deals seed rerun counts |
 
 Working preferences: teach the purpose of changes; provide several related steps per response; give code and exact paste locations; let the developer edit application code unless explicitly asked to implement it. Documentation edits have been requested. Never include local secrets or bearer tokens in docs.
 
@@ -204,14 +204,14 @@ Exit: verified identity resolves to the correct project actions, with organizati
 - [ ] D4-08 Add a Deals Prisma provider; add database readiness against Deals' own database.
 - [x] D4-09 Add `investment-deals-api` audience to the BFF client's dedicated scope, preserving the Access audience; obtain a fresh token. Developer reported mapper setup and successful authenticated detail request.
 - [ ] D4-10 Verify access tokens in Deals for the Deals audience, issuer, signature/algorithm, expiry, and subject.
-- [ ] D4-11 Add Access `GET /v1/organizations/:orgId/me/project-ids`, returning a bounded set of projects with active membership and `project.read`.
+- [x] D4-11 Add Access `GET /v1/organizations/:orgId/me/project-ids`, returning a bounded set of projects with active membership and `project.read`. Used by the verified list flow.
 - [x] D4-12 Add an Access HTTP client in Deals with a short timeout and safe error mapping; forward the same Bearer token. Detail outage/recovery check reported complete by the developer.
-- [ ] D4-13 Implement Deals project list: scope by organization and permitted IDs, stable createdAt/id ordering, limit 1-50.
+- [x] D4-13 Implement Deals project list: scope by organization and permitted IDs, stable createdAt/id ordering, limit 1-50. Code inspected and build passed; explicit limit test remains to be recorded.
 - [x] D4-14 Implement Deals detail: require `project.read`, match organization, and return safe 404 for a nonmember. Developer confirmed detail allow/deny checks on 2026-12-13.
-- [ ] D4-15 Add cookie-protected BFF project list/detail proxies and `DEALS_API_URL` configuration. Detail proxy/config present; list proxy pending.
-- [ ] D4-16 Verify Sidh sees Alpha/Beta, Mayaa sees Alpha only, and Mayaa cannot read Beta detail. Detail checks reported; list matrix pending.
+- [x] D4-15 Add cookie-protected BFF project list/detail proxies and `DEALS_API_URL` configuration.
+- [x] D4-16 Verify Sidh sees Alpha/Beta, Mayaa sees Alpha only, and Mayaa cannot read Beta detail. Developer supplied/reported the list and detail outcomes.
 - [ ] D4-17 Verify anonymous and wrong-organization requests disclose no project data.
-- [ ] D4-18 Stop Access and verify a safe unavailable response; never return an unfiltered Deals list. Developer confirmed detail returns 503 with Access stopped and works after restart; list outage test awaits list implementation.
+- [x] D4-18 Stop Access and verify a safe unavailable response; never return an unfiltered Deals list. Developer confirmed detail outage/recovery and supplied a 503 response for the list outage check.
 - [ ] D4-19 Build all three apps, document commands/contracts/test results, and prepare the feature branch for review.
 
 Exit: browser -> BFF -> Deals -> Access returns only permitted Deals records, including when permissions change or Access is unavailable.

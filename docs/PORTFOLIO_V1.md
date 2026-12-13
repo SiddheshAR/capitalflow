@@ -35,7 +35,7 @@ These are release acceptance tasks, not duplicates of the full roadmap's complet
 
 - [ ] V1-01 Trace browser cookie -> BFF session -> server-held token -> Access verified identity.
 - [ ] V1-02 Verify active enrollment and project capabilities for Sidh and Mayaa through BFF routes.
-- [ ] V1-03 Finish Deals token verification, scoped project list/detail and BFF project proxies.
+- [x] V1-03 Finish Deals token verification, scoped project list/detail and BFF project proxies. Code present, all three builds pass, and developer verified positive/scoped-negative/outage flows.
 - [ ] V1-04 Verify different project access, missing session, token expiry and Access outage without project disclosure.
 - [ ] V1-05 Record how to start dependencies/services and reproduce the fixture checks.
 
@@ -109,7 +109,7 @@ The developer also confirmed the detail outage/recovery check: Access stopped ->
 
 The assistant ran Access, Deals and BFF builds successfully after this slice. The first concurrent Access build exhausted process memory; rerunning Access on its own passed. This was not a TypeScript diagnostic.
 
-The detail route and BFF proxy now exist. V1-03 remains open because the project list and its proxy are not implemented. V1-04 remains open because missing-session/expiry checks and the eventual list outage check still need recorded results. No approval/document feature is implied complete by this progress.
+The list route and BFF proxy now also exist. The developer supplied Sidh's list containing Alpha/Beta, confirmed Mayaa's list contained only Alpha, and supplied a 503 response when Access was stopped. The assistant subsequently ran Access, Deals and BFF builds sequentially; all passed. V1-03 is complete. V1-04 remains open for missing-session and token-expiry checks; wrong-organization and explicit list-limit results also remain unrecorded. No approval/document feature is implied complete by this progress.
 
 ## Session handoff
 
