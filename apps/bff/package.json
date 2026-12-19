@@ -29,6 +29,7 @@
     "connect-redis": "^10.0.0",
     "express-session": "^1.19.0",
     "joi": "^18.3.2",
+    "jose": "^6.2.18",
     "openid-client": "^6.8.9",
     "redis": "^6.3.1",
     "reflect-metadata": "^0.2.2",
