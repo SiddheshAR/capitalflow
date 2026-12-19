@@ -20,6 +20,7 @@ import { HealthController } from './health.controller.js';
         SESSION_SECRET: Joi.string().min(32).invalid('REPLACE_WITH_LONG_RANDOM_VALUE').required(),
         ACCESS_API_URL: Joi.string().uri({ scheme: ['http', 'https'] }).required(),
         DEALS_API_URL:Joi.string().uri({ scheme: ['http', 'https'] }).required(),
+        WEB_APP_URL: Joi.string().uri({ scheme: ['http', 'https'] }).required(),
       }),
     }),
   ],

@@ -137,6 +137,9 @@ export class AuthController {
     await saveSession(req);
 
     // res.status(200).json({ message: 'Login complete; /api/me comes next' });
-    res.redirect('/api/me');
+    // res.redirect('/api/me');
+    // res.redirect('/api/me'); 
+    const webAppUrl = this.config.getOrThrow<string>('WEB_APP_URL');
+res.redirect(new URL('/projects', webAppUrl).href);
   }
 } 
