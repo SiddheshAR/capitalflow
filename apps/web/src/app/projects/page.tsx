@@ -114,14 +114,14 @@ export default function ProjectsPage() {
               {projects.map((project) => (
                 <li key={project.id}>
                   <article className="rounded-xl border border-slate-200 bg-white p-6">
-<h2 className="text-xl font-semibold">
-  <Link
-    href={`/projects/${project.id}`}
-    className="hover:underline"
-  >
-    {project.name}
-  </Link>
-</h2>
+                    <h2 className="text-xl font-semibold">
+                      <Link
+                        href={`/projects/${project.id}`}
+                        className="hover:underline"
+                      >
+                        {project.name}
+                      </Link>
+                    </h2>
                     <dl className="mt-4 space-y-2 text-sm">
                       <div className="flex justify-between gap-4">
                         <dt className="text-slate-500">Stage</dt>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useState } from "react";
-
+import ProjectCapabilities from "../../../components/project-capabilities";
 type Project = {
   id: string;
   name: string;
@@ -139,6 +139,9 @@ function ProjectDetails({ projectId }: { projectId: string }) {
             </dl>
           )}
         </div>
+        {project && (
+          <ProjectCapabilities key={project.id} projectId={project.id} />
+        )}
       </div>
     </main>
   );

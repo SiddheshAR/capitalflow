@@ -1,10 +1,24 @@
 import type { NextConfig } from "next";
+import path from "path";
+const workspaceRoot = path.resolve(__dirname, "../..");
+
 
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  turbopack: {
+    // outputFileTracingRoot: path.join(__dirname, ".."),
+      outputFileTracingRoot: workspaceRoot,
+  // turbopack: {
+  //   rules: {
+  //     "*.css": {
+  //       loaders: ["@tailwindcss/turbopack"],
+  //       as: "*.css",
+  //     },
+  //   },
+  // },
+    turbopack: {
+    root: workspaceRoot,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
