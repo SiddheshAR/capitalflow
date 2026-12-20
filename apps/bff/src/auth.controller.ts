@@ -1,4 +1,16 @@
-import { BadRequestException, Controller, Get, Req, Res } from '@nestjs/common';
+// import { BadRequestException, Controller, Get, Req, Res } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  Header,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import * as oidc from 'openid-client';
@@ -18,6 +30,7 @@ type LoginSession = Request['session'] & {
     displayName?: string;
   };
   accessToken?: string;
+  csrfToken?: string;
 };
 
 function saveSession(req: Request): Promise<void> {
@@ -29,6 +42,18 @@ function saveSession(req: Request): Promise<void> {
 function regenerateSession(req: Request): Promise<void> {
   return new Promise((resolve, reject) => {
     req.session.regenerate((error) => (error ? reject(error) : resolve()));
+  });
+}
+
+function destroySession(req: Request): Promise<void> {
+  return new Promise((resolve, reject) => {
+    req.session.destroy((error) => {
+      if (error) {
+        reject(error);
+      } else {
+        resolve();
+      }
+    });
   });
 }
 
@@ -46,9 +71,7 @@ export class AuthController {
       this.config.getOrThrow<string>('OIDC_CLIENT_ID'),
       this.config.getOrThrow<string>('OIDC_CLIENT_SECRET'),
       undefined,
-      isLocalHttp
-        ? { execute: [oidc.allowInsecureRequests] }
-        : undefined,
+      isLocalHttp ? { execute: [oidc.allowInsecureRequests] } : undefined,
     );
   }
 
@@ -58,8 +81,7 @@ export class AuthController {
     const state = oidc.randomState();
     const nonce = oidc.randomNonce();
     const codeVerifier = oidc.randomPKCECodeVerifier();
-    const codeChallenge =
-      await oidc.calculatePKCECodeChallenge(codeVerifier);
+    const codeChallenge = await oidc.calculatePKCECodeChallenge(codeVerifier);
 
     const loginSession = req.session as LoginSession;
     loginSession.oidcLogin = {
@@ -129,14 +151,95 @@ export class AuthController {
     authenticatedSession.user = {
       subject: claims.sub,
       ...(typeof claims.email === 'string' ? { email: claims.email } : {}),
-      ...(typeof claims.name === 'string'
-        ? { displayName: claims.name }
-        : {}),
+      ...(typeof claims.name === 'string' ? { displayName: claims.name } : {}),
     };
     authenticatedSession.accessToken = tokens.access_token;
     await saveSession(req);
 
     // res.status(200).json({ message: 'Login complete; /api/me comes next' });
-    res.redirect('/api/me');
+    // res.redirect('/api/me');
+    // res.redirect('/api/me');
+    const webAppUrl = this.config.getOrThrow<string>('WEB_APP_URL');
+    res.redirect(new URL('/projects', webAppUrl).href);
   }
-} 
+
+  @Get('session')
+  @Header('Cache-Control', 'no-store')
+  async getSession(@Req() req: Request) {
+    const session = req.session as LoginSession;
+
+    if (!session.user) {
+      return {
+        user: null,
+        csrfToken: null,
+      };
+    }
+
+    if (!session.csrfToken) {
+      session.csrfToken = oidc.randomState();
+      await saveSession(req);
+    }
+
+    return {
+      user: session.user,
+      csrfToken: session.csrfToken,
+    };
+  }
+
+  @Post('logout')
+  async logout(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body('csrfToken') csrfToken: unknown,
+  ): Promise<void> {
+    res.setHeader('Cache-Control', 'no-store');
+
+    const webAppUrl = this.config.getOrThrow<string>('WEB_APP_URL');
+    const expectedOrigin = new URL(webAppUrl).origin;
+
+    if (req.get('origin') !== expectedOrigin) {
+      throw new ForbiddenException('Invalid request origin');
+    }
+
+    const session = req.session as LoginSession;
+
+    if (!session.user) {
+      throw new UnauthorizedException('You are already signed out');
+    }
+
+    if (
+      typeof csrfToken !== 'string' ||
+      !session.csrfToken ||
+      csrfToken !== session.csrfToken
+    ) {
+      throw new ForbiddenException('Invalid logout request');
+    }
+
+    const issuer = this.config
+      .getOrThrow<string>('OIDC_ISSUER')
+      .replace(/\/$/, '');
+
+    const logoutUrl = new URL(`${issuer}/protocol/openid-connect/logout`);
+
+    logoutUrl.searchParams.set(
+      'client_id',
+      this.config.getOrThrow<string>('OIDC_CLIENT_ID'),
+    );
+
+    logoutUrl.searchParams.set(
+      'post_logout_redirect_uri',
+      new URL('/projects', webAppUrl).href,
+    );
+
+    await destroySession(req);
+
+    res.clearCookie('bff.sid', {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: false,
+    });
+
+    res.redirect(303, logoutUrl.href);
+  }
+}

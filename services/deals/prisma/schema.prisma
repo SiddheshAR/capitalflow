@@ -23,17 +23,41 @@ enum ProjectStatus {
   ARCHIVED
 }
 
-
 model Project {
-  id             String        @id @db.Uuid
-  organizationId String        @map("organization_id") @db.Uuid
-  name           String
-  stage          ProjectStage  @default(DRAFT)
-  status         ProjectStatus @default(ACTIVE)
-  version        Int           @default(1)
-  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id               String            @id @db.Uuid
+  organizationId   String            @map("organization_id") @db.Uuid
+  name             String
+  stage            ProjectStage      @default(DRAFT)
+  status           ProjectStatus     @default(ACTIVE)
+  version          Int               @default(1)
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  documentVersions DocumentVersion[]
 
   @@index([organizationId, createdAt, id])
   @@map("projects")
+}
+
+enum DocumentUploadStatus {
+  PENDING
+  READY
+  FAILED
+}
+
+model DocumentVersion {
+  id                    String               @id @default(uuid()) @db.Uuid
+  projectId             String               @map("project_id") @db.Uuid
+  uploadedByPrincipalId String               @map("uploaded_by_principal_id") @db.Uuid
+  originalName          String               @map("original_name")
+  contentType           String               @map("content_type")
+  sizeBytes             Int                  @map("size_bytes")
+  storageKey            String               @unique @map("storage_key")
+  status                DocumentUploadStatus @default(PENDING)
+  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  readyAt               DateTime?            @map("ready_at") @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@index([projectId, status, createdAt, id])
+  @@map("document_versions")
 }

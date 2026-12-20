@@ -109,12 +109,13 @@ async function seed(): Promise<void> {
         {
           key: 'manager',
           description: 'Manages members in a project',
-          actions: ['project.read', 'diligence.view', 'member.manage'],
+          actions: ['project.read', 'diligence.view', 'member.manage',    'document.read',
+          'document.upload',],
         },
         {
           key: 'executive',
           description: 'Views project and diligence information',
-          actions: ['project.read', 'diligence.view'],
+          actions: ['project.read', 'diligence.view',    'document.read',],
         },
         {
           key: 'viewer',
